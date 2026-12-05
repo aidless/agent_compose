@@ -157,15 +157,25 @@ def main() -> None:
             "n": split_metrics.n_tasks,
         }
 
-    # Save summary
+    # Save summary — merge with the existing file so that a single-split run
+    # (e.g. `--split val`) does not silently drop the other splits already
+    # recorded for this agent. Overwriting here used to truncate a 4-split
+    # summary to 1 entry (repro: --split all then --split val).
     if results_summary:
         summary_path = args.output_dir / f"{args.agent}_summary.json"
-        summary_path.write_text(json.dumps(results_summary, indent=2), encoding="utf-8")
+        merged: dict = {}
+        if summary_path.exists():
+            try:
+                merged = json.loads(summary_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                merged = {}
+        merged.update(results_summary)
+        summary_path.write_text(json.dumps(merged, indent=2), encoding="utf-8")
         print(f"\n✓ Summary saved to {summary_path}")
 
-        # Compute CGG if we have all splits
-        if "val" in results_summary and "test_productivity" in results_summary:
-            cgg = results_summary["val"]["tsr"] - results_summary["test_productivity"]["tsr"]
+        # Compute CGG if we have all splits (this run or an earlier one)
+        if "val" in merged and "test_productivity" in merged:
+            cgg = merged["val"]["tsr"] - merged["test_productivity"]["tsr"]
             print(f"\n🎯 Compositional Generalization Gap (val - productivity): {cgg:+.3f}")
 
 

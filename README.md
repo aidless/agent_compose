@@ -129,17 +129,31 @@ python scripts/run_all.py --skip-llm
 #   figures/fig{1..6}_*.{pdf,png}             (12 files)
 ```
 
-| 步骤 | 脚本 | 耗时（CPU 1 core） |
+| 步骤 | 脚本 | 实测耗时（CPU 1 core，空载） |
 |---|---|---|
-| Generate 3000 tasks | `generate.py --seed 42` | ~3s |
-| Evaluate 5 agents × 4 splits | `evaluate.py --agent X --split all` × 5 | ~3 min |
-| Bootstrap CI (1000 iter) | `bootstrap_ci.py` | ~10s |
-| Friedman + Wilcoxon | `statistical_eval.py` | ~5s |
-| CD diagram | `make_cd_diagram.py` | ~2s |
-| Figures (6 figures) | `make_figures.py` | ~10s |
-| **Total** | `--skip-llm` | **~4 min** |
+| Generate 3000 tasks | `generate.py --seed 42` | 1.6s |
+| Evaluate 5 agents × 4 splits | `evaluate.py --agent X --split all` × 5 | 6.2s（react 1.6 / native_fc 0.8 / reflexion 1.7 / plan_execute 1.0 / chain_aware 1.1） |
+| Bootstrap CI (1000 iter) | `bootstrap_ci.py` | 3.4s |
+| Friedman + Wilcoxon | `statistical_eval.py` | 4.7s |
+| CD diagram | `make_cd_diagram.py` | 2.6s |
+| Figures (6 figures) | `make_figures.py` | 6.1s |
+| **Total** | `--skip-llm` | **24.5s**（共享机上有其它会话时实测 70.4s） |
 
-测试：41 / 41 pass（`python3 -m pytest tests/ -q`，2026-11-01 实测；先跑
+> 上表 2026-12-04 实测（`agent_compose/notes/five-questions-2026-12-04.md` 有完整命令与输出）；
+> 旧版写「~3 min / ~4 min」，实际慢 10 倍以上，已按实测更正。
+>
+> **Table 1 复算开关**（默认已开 EquivAware，所以两行 ChainAware 需要不同 flag）：
+>
+> ```bash
+> # ChainAware + EquivAware 行（默认）：substitutability TSR 实测 1.0000
+> python3 scripts/evaluate.py --agent chain_aware --split test_substitutability
+> # ChainAware 行（关掉评测侧等价替换）：substitutability TSR 实测 0.2050
+> python3 scripts/evaluate.py --agent chain_aware --split test_substitutability --no-equiv-eval
+> ```
+>
+> 注意：只给 `--no-equiv-detector`（关 agent 侧检测器）实测仍是 1.0000 —— 该行由**评测侧**开关决定。
+
+测试：41 / 41 pass（`PYTHONPATH=src python3 -m pytest tests`，2026-12-04 实测；先跑
 `python3 scripts/generate.py --seed 42` 生成 `data/generated/val.jsonl` 再跑，
 否则 `test_smoke.py` 会因数据未生成而 skip）。
 

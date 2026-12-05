@@ -35,23 +35,27 @@ PROJECT_ROOT = Path(__file__).parent.parent
 # Each step: (label, command template, is_optional)
 # - is_optional=False: always runs unless --skip-eval applies
 # - is_optional=True:  only runs when --skip-llm is NOT set
+# 用当前解释器，而不是裸 `python`：Debian/Ubuntu 上通常只有 python3，
+# 裸 `python` 会让一键复现第一行就 FileNotFoundError（实测，见 notes/five-questions-2026-12-04.md）。
+PY = sys.executable
+
 STEPS_FULL: list[tuple[str, str, bool]] = [
-    ("generate", "python scripts/generate.py --seed 42", False),
-    ("eval:react", "python scripts/evaluate.py --agent react --split all", False),
-    ("eval:native_fc", "python scripts/evaluate.py --agent native_fc --split all", False),
-    ("eval:reflexion", "python scripts/evaluate.py --agent reflexion --split all", False),
-    ("eval:plan_execute", "python scripts/evaluate.py --agent plan_execute --split all", False),
-    ("eval:chain_aware", "python scripts/evaluate.py --agent chain_aware --split all", False),
-    ("bootstrap_ci", "python scripts/bootstrap_ci.py", False),
-    ("statistical_eval", "python scripts/statistical_eval.py", False),
-    ("make_cd_diagram", "python scripts/make_cd_diagram.py", False),
-    ("make_figures", "python scripts/make_figures.py", False),
+    ("generate", f'"{PY}" scripts/generate.py --seed 42', False),
+    ("eval:react", f'"{PY}" scripts/evaluate.py --agent react --split all', False),
+    ("eval:native_fc", f'"{PY}" scripts/evaluate.py --agent native_fc --split all', False),
+    ("eval:reflexion", f'"{PY}" scripts/evaluate.py --agent reflexion --split all', False),
+    ("eval:plan_execute", f'"{PY}" scripts/evaluate.py --agent plan_execute --split all', False),
+    ("eval:chain_aware", f'"{PY}" scripts/evaluate.py --agent chain_aware --split all', False),
+    ("bootstrap_ci", f'"{PY}" scripts/bootstrap_ci.py', False),
+    ("statistical_eval", f'"{PY}" scripts/statistical_eval.py', False),
+    ("make_cd_diagram", f'"{PY}" scripts/make_cd_diagram.py', False),
+    ("make_figures", f'"{PY}" scripts/make_figures.py', False),
     # DeepSeek aggregation — assumes per-split DeepSeek runs already
     # completed and results/deepseek_*_summary.json exists. To run the LLM
     # evaluations themselves, use scripts/evaluate_llm.py directly.
-    ("aggregate:deepseek_react", "python scripts/aggregate_llm.py --agent deepseek_react", True),
-    ("aggregate:deepseek_fc", "python scripts/aggregate_llm.py --agent deepseek_fc", True),
-    ("regen_figures_with_llm", "python scripts/make_figures.py", True),
+    ("aggregate:deepseek_react", f'"{PY}" scripts/aggregate_llm.py --agent deepseek_react', True),
+    ("aggregate:deepseek_fc", f'"{PY}" scripts/aggregate_llm.py --agent deepseek_fc', True),
+    ("regen_figures_with_llm", f'"{PY}" scripts/make_figures.py', True),
 ]
 
 AGENT_LIST = ["react", "native_fc", "reflexion", "plan_execute", "chain_aware"]
