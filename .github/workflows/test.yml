@@ -10,8 +10,15 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
+    timeout-minutes: 30
     name: offline pytest (Python ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
     strategy:
@@ -29,10 +36,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -45,3 +52,7 @@ jobs:
       - name: Run offline pytest
         run: |
           python -m pytest -v --tb=short
+
+      - name: Offline simulator smoke test
+        run: |
+          python scripts/run_all.py --skip-llm

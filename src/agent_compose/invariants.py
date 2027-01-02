@@ -9,6 +9,7 @@ from __future__ import annotations
 import ast
 import hashlib
 import json
+from math import fsum
 from pathlib import Path
 from typing import Any
 
@@ -227,7 +228,7 @@ def recompute_template_agents(root: Path | None = None) -> dict[str, Any]:
 
 
 def _mean_metric(rows: list[dict[str, Any]], key: str) -> float:
-    return sum(float(row[key]) for row in rows) / len(rows)
+    return fsum(float(row[key]) for row in rows) / len(rows)
 
 
 def aggregate_committed_live(root: Path | None = None) -> dict[str, Any]:

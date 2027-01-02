@@ -164,5 +164,6 @@ def test_ci_workflow_does_not_call_live_models() -> None:
     code = "\n".join(line for line in workflow.splitlines() if not line.strip().startswith("#"))
     assert "evaluate_llm" not in code
     assert "DEEPSEEK" not in code
-    assert "run_all.py" not in code
+    commands = [line.strip() for line in code.splitlines() if "run_all.py" in line]
+    assert commands == ["python scripts/run_all.py --skip-llm"]
     assert "offline" in workflow.lower()
