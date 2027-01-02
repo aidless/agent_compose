@@ -7,5 +7,8 @@
 .PHONY: eval
 
 eval:
+	@if [ ! -e data/generated ]; then \
+		PYTHONPATH=src python3 scripts/generate.py --output data/generated --seed 42; \
+	fi
 	PYTHONPATH=src python3 -m pytest tests
 	python3 eval/run_cases.py

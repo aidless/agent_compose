@@ -11,6 +11,7 @@ Metrics:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from math import fsum
 
 from agent_compose.env.simulator import ExecutionTrace
 from agent_compose.generator.tasks import Task
@@ -191,7 +192,7 @@ class Evaluator:
                     if str(param_val).lower() in args_str:
                         hits += 1
             scores.append(hits / total if total > 0 else 0.0)
-        return sum(scores) / len(scores) if scores else 0.0
+        return fsum(scores) / len(scores) if scores else 0.0
 
     def aggregate(self, task_metrics_list: list[TaskMetrics]) -> SplitMetrics:
         """Aggregate task-level metrics into split-level summary."""
@@ -209,10 +210,10 @@ class Evaluator:
         return SplitMetrics(
             split_name=task_metrics_list[0].split,
             n_tasks=n,
-            tsr=sum(tsr_vals) / n,
-            tca=sum(tca_vals) / n,
-            coc=sum(coc_vals) / n,
-            aba=sum(aba_vals) / n,
+            tsr=fsum(tsr_vals) / n,
+            tca=fsum(tca_vals) / n,
+            coc=fsum(coc_vals) / n,
+            aba=fsum(aba_vals) / n,
             tsr_std=statistics.stdev(tsr_vals) if n > 1 else 0.0,
         )
 
